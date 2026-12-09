@@ -1411,6 +1411,55 @@ threadParseArguments(J9JavaVM *vm, char *optArg)
 			**(UDATA **)omrthread_global("yieldSleepCpuUtilThreshold") = threshold;
 			continue;
 		}
+
+		/* experimental adaptive monitor-enter yield sleep options (yieldAlgorithm=5) */
+		if (try_scan(&scan_start, "yieldAdaptMode=")) {
+			UDATA value = 0;
+			if (scan_udata(&scan_start, &value)) {
+				goto _error;
+			}
+			**(UDATA **)omrthread_global("yieldAdaptMode") = value;
+			continue;
+		}
+
+		if (try_scan(&scan_start, "yieldAdaptDebug=")) {
+			UDATA value = 0;
+			if (scan_udata(&scan_start, &value)) {
+				goto _error;
+			}
+			**(UDATA **)omrthread_global("yieldAdaptDebug") = value;
+			continue;
+		}
+
+		{
+			static const char *const yieldAdaptPOptions[16] = {
+				"yieldAdaptP0=", "yieldAdaptP1=", "yieldAdaptP2=", "yieldAdaptP3=",
+				"yieldAdaptP4=", "yieldAdaptP5=", "yieldAdaptP6=", "yieldAdaptP7=",
+				"yieldAdaptP8=", "yieldAdaptP9=", "yieldAdaptP10=", "yieldAdaptP11=",
+				"yieldAdaptP12=", "yieldAdaptP13=", "yieldAdaptP14=", "yieldAdaptP15="
+			};
+			static const char *const yieldAdaptPGlobals[16] = {
+				"yieldAdaptP0", "yieldAdaptP1", "yieldAdaptP2", "yieldAdaptP3",
+				"yieldAdaptP4", "yieldAdaptP5", "yieldAdaptP6", "yieldAdaptP7",
+				"yieldAdaptP8", "yieldAdaptP9", "yieldAdaptP10", "yieldAdaptP11",
+				"yieldAdaptP12", "yieldAdaptP13", "yieldAdaptP14", "yieldAdaptP15"
+			};
+			bool matched = false;
+			for (int i = 0; i < 16; i++) {
+				if (try_scan(&scan_start, yieldAdaptPOptions[i])) {
+					UDATA value = 0;
+					if (scan_udata(&scan_start, &value)) {
+						goto _error;
+					}
+					**(UDATA **)omrthread_global(yieldAdaptPGlobals[i]) = value;
+					matched = true;
+					break;
+				}
+			}
+			if (matched) {
+				continue;
+			}
+		}
 #endif /* defined(OMR_THR_YIELD_ALG) */
 
 		/* Couldn't find a match for arguments */
